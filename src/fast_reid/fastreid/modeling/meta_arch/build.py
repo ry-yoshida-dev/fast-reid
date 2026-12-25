@@ -4,7 +4,9 @@
 @contact: sherlockliao01@gmail.com
 """
 import torch
+from torch import nn
 
+from fast_reid.fastreid.config import CfgNode
 from fast_reid.fastreid.utils.registry import Registry
 
 META_ARCH_REGISTRY = Registry("META_ARCH")  # noqa F401 isort:skip
@@ -15,7 +17,7 @@ and expected to return a `nn.Module` object.
 """
 
 
-def build_model(cfg):
+def build_model(cfg: CfgNode) -> nn.Module:
     """
     Build the whole model architecture, defined by ``cfg.MODEL.META_ARCHITECTURE``.
     Note that it does not load any weights from ``cfg``.

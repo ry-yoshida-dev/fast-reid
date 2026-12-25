@@ -122,7 +122,7 @@ class CfgNode(_CfgNode):
         ), "The reserved key '{}' can only be used in files!".format(BASE_KEY)
         return super().merge_from_other_cfg(cfg_other)
 
-    def merge_from_list(self, cfg_list: list):
+    def merge_from_list(self, cfg_list: list[object]) -> None:
         """
         Args:
             cfg_list (list): list of configs to merge from.
