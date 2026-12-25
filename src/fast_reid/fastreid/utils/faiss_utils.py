@@ -1,4 +1,3 @@
-# encoding: utf-8
 # copy from: https://github.com/open-mmlab/OpenUnReID/blob/66bb2ae0b00575b80fbe8915f4d4f4739cc21206/openunreid/core/utils/faiss_utils.py
 
 import faiss
@@ -15,7 +14,7 @@ def swig_ptr_from_FloatTensor(x):
 
 def swig_ptr_from_LongTensor(x):
     assert x.is_contiguous()
-    assert x.dtype == torch.int64, "dtype=%s" % x.dtype
+    assert x.dtype == torch.int64, f"dtype={x.dtype}"
     return faiss.cast_integer_to_long_ptr(
         x.storage().data_ptr() + x.storage_offset() * 8
     )

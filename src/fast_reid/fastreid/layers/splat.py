@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  xingyu liao
 @contact: sherlockliao01@gmail.com
@@ -9,7 +8,8 @@ import torch.nn.functional as F
 from torch import nn
 from torch.nn import Conv2d, ReLU
 from torch.nn.modules.utils import _pair
-from fast_reid.fastreid.layers import get_norm
+
+from .batch_norm import get_norm
 
 
 class SplAtConv2d(nn.Module):
@@ -21,7 +21,7 @@ class SplAtConv2d(nn.Module):
                  radix=2, reduction_factor=4,
                  rectify=False, rectify_avg=False, norm_layer=None,
                  dropblock_prob=0.0, **kwargs):
-        super(SplAtConv2d, self).__init__()
+        super().__init__()
         padding = _pair(padding)
         self.rectify = rectify and (padding[0] > 0 or padding[1] > 0)
         self.rectify_avg = rectify_avg
@@ -104,6 +104,6 @@ class rSoftMax(nn.Module):
         return x
 
 
-class DropBlock2D(object):
+class DropBlock2D:
     def __init__(self, *args, **kwargs):
         raise NotImplementedError

@@ -1,14 +1,14 @@
-# encoding: utf-8
 
 
 import torch
 from torch import nn
+
 from .batch_norm import get_norm
 
 
 class Non_local(nn.Module):
     def __init__(self, in_channels, bn_norm, reduc_ratio=2):
-        super(Non_local, self).__init__()
+        super().__init__()
 
         self.in_channels = in_channels
         self.inter_channels = reduc_ratio // reduc_ratio

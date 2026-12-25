@@ -2,11 +2,12 @@
 import importlib
 import importlib.util
 import logging
-import numpy as np
 import os
 import random
 import sys
 from datetime import datetime
+
+import numpy as np
 import torch
 
 __all__ = ["seed_all_rng"]
@@ -31,7 +32,7 @@ def seed_all_rng(seed=None):
             + int.from_bytes(os.urandom(2), "big")
         )
         logger = logging.getLogger(__name__)
-        logger.info("Using a generated random seed {}".format(seed))
+        logger.info(f"Using a generated random seed {seed}")
     np.random.seed(seed)
     torch.set_rng_state(torch.manual_seed(seed).get_state())
     random.seed(seed)
@@ -53,7 +54,7 @@ def _configure_libraries():
     """
     # An environment option to disable `import cv2` globally,
     # in case it leads to negative performance impact
-    disable_cv2 = int(os.environ.get("DETECTRON2_DISABLE_CV2", False))
+    disable_cv2 = int(os.environ.get("DETECTRON2_DISABLE_CV2", "0"))
     if disable_cv2:
         sys.modules["cv2"] = None
     else:
@@ -113,7 +114,7 @@ def setup_custom_environment(custom_module):
     else:
         module = importlib.import_module(custom_module)
     assert hasattr(module, "setup_environment") and callable(module.setup_environment), (
-        "Custom environment module defined in {} does not have the "
+        f"Custom environment module defined in {custom_module} does not have the "
         "required callable attribute 'setup_environment'."
-    ).format(custom_module)
+    )
     module.setup_environment()

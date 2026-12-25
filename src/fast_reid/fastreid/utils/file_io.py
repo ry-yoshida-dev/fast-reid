@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) Facebook, Inc. and its affiliates. All Rights Reserved.
 
 import errno
@@ -6,21 +5,17 @@ import logging
 import os
 import shutil
 from collections import OrderedDict
+from collections.abc import Callable, MutableMapping
 from typing import (
     IO,
     Any,
-    Callable,
-    Dict,
-    List,
-    MutableMapping,
-    Optional,
-    Union,
+    ClassVar,
 )
 
 __all__ = ["PathManager", "get_cache_dir"]
 
 
-def get_cache_dir(cache_dir: Optional[str] = None) -> str:
+def get_cache_dir(cache_dir: str | None = None) -> str:
     """
     Returns a default directory to cache static files
     (usually downloaded from Internet), if None is provided.
@@ -46,7 +41,7 @@ class PathHandler:
 
     _strict_kwargs_check = True
 
-    def _check_kwargs(self, kwargs: Dict[str, Any]) -> None:
+    def _check_kwargs(self, kwargs: dict[str, Any]) -> None:
         """
         Checks if the given arguments are empty. Throws a ValueError if strict
         kwargs checking is enabled and args are non-empty. If strict kwargs
@@ -56,15 +51,15 @@ class PathHandler:
         """
         if self._strict_kwargs_check:
             if len(kwargs) > 0:
-                raise ValueError("Unused arguments: {}".format(kwargs))
+                raise ValueError(f"Unused arguments: {kwargs}")
         else:
             logger = logging.getLogger(__name__)
             for k, v in kwargs.items():
                 logger.warning(
-                    "[PathManager] {}={} argument ignored".format(k, v)
+                    f"[PathManager] {k}={v} argument ignored"
                 )
 
-    def _get_supported_prefixes(self) -> List[str]:
+    def _get_supported_prefixes(self) -> list[str]:
         """
         Returns:
             List[str]: the list of URI prefixes this PathHandler can support
@@ -87,7 +82,7 @@ class PathHandler:
 
     def _open(
             self, path: str, mode: str = "r", buffering: int = -1, **kwargs: Any
-    ) -> Union[IO[str], IO[bytes]]:
+    ) -> IO[str] | IO[bytes]:
         """
         Open a stream to a URI, similar to the built-in `open`.
         Args:
@@ -152,7 +147,7 @@ class PathHandler:
         """
         raise NotImplementedError()
 
-    def _ls(self, path: str, **kwargs: Any) -> List[str]:
+    def _ls(self, path: str, **kwargs: Any) -> list[str]:
         """
         List the contents of the directory at the provided URI.
         Args:
@@ -196,13 +191,13 @@ class NativePathHandler(PathHandler):
             path: str,
             mode: str = "r",
             buffering: int = -1,
-            encoding: Optional[str] = None,
-            errors: Optional[str] = None,
-            newline: Optional[str] = None,
+            encoding: str | None = None,
+            errors: str | None = None,
+            newline: str | None = None,
             closefd: bool = True,
-            opener: Optional[Callable] = None,
+            opener: Callable | None = None,
             **kwargs: Any,
-    ) -> Union[IO[str], IO[bytes]]:
+    ) -> IO[str] | IO[bytes]:
         """
         Open a path.
         Args:
@@ -271,15 +266,15 @@ class NativePathHandler(PathHandler):
 
         if os.path.exists(dst_path) and not overwrite:
             logger = logging.getLogger(__name__)
-            logger.error("Destination file {} already exists.".format(dst_path))
+            logger.error(f"Destination file {dst_path} already exists.")
             return False
 
         try:
             shutil.copyfile(src_path, dst_path)
             return True
-        except Exception as e:
+        except OSError as e:
             logger = logging.getLogger(__name__)
-            logger.error("Error in file copy - {}".format(str(e)))
+            logger.error(f"Error in file copy - {e!s}")
             return False
 
     def _exists(self, path: str, **kwargs: Any) -> bool:
@@ -294,7 +289,7 @@ class NativePathHandler(PathHandler):
         self._check_kwargs(kwargs)
         return os.path.isdir(path)
 
-    def _ls(self, path: str, **kwargs: Any) -> List[str]:
+    def _ls(self, path: str, **kwargs: Any) -> list[str]:
         self._check_kwargs(kwargs)
         return os.listdir(path)
 
@@ -317,7 +312,7 @@ class PathManager:
     A class for users to open generic paths or translate generic paths to file names.
     """
 
-    _PATH_HANDLERS: MutableMapping[str, PathHandler] = OrderedDict()
+    _PATH_HANDLERS: ClassVar[MutableMapping[str, PathHandler]] = OrderedDict()
     _NATIVE_PATH_HANDLER = NativePathHandler()
 
     @staticmethod
@@ -330,7 +325,7 @@ class PathManager:
         Returns:
             handler (PathHandler)
         """
-        for p in PathManager._PATH_HANDLERS.keys():
+        for p in PathManager._PATH_HANDLERS:
             if path.startswith(p):
                 return PathManager._PATH_HANDLERS[p]
         return PathManager._NATIVE_PATH_HANDLER
@@ -338,7 +333,7 @@ class PathManager:
     @staticmethod
     def open(
             path: str, mode: str = "r", buffering: int = -1, **kwargs: Any
-    ) -> Union[IO[str], IO[bytes]]:
+    ) -> IO[str] | IO[bytes]:
         """
         Open a stream to a URI, similar to the built-in `open`.
         Args:
@@ -435,7 +430,7 @@ class PathManager:
         )
 
     @staticmethod
-    def ls(path: str, **kwargs: Any) -> List[str]:
+    def ls(path: str, **kwargs: Any) -> list[str]:
         """
         List the contents of the directory at the provided URI.
         Args:

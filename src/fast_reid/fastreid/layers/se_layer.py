@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  liaoxingyu
 @contact: sherlockliao01@gmail.com
@@ -9,7 +8,7 @@ from torch import nn
 
 class SELayer(nn.Module):
     def __init__(self, channel, reduction=16):
-        super(SELayer, self).__init__()
+        super().__init__()
         self.avg_pool = nn.AdaptiveAvgPool2d(1)
         self.fc = nn.Sequential(
             nn.Linear(channel, int(channel / reduction), bias=False),

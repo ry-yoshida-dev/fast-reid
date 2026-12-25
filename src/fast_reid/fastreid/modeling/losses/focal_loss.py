@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  xingyu liao
 @contact: sherlockliao01@gmail.com
@@ -6,7 +5,6 @@
 
 import torch
 import torch.nn.functional as F
-
 
 # based on:
 # https://github.com/kornia/kornia/blob/master/kornia/losses/focal.py
@@ -46,27 +44,22 @@ def focal_loss(
         [1] https://arxiv.org/abs/1708.02002
     """
     if not torch.is_tensor(input):
-        raise TypeError("Input type is not a torch.Tensor. Got {}"
-                        .format(type(input)))
+        raise TypeError(f"Input type is not a torch.Tensor. Got {type(input)}")
 
     if not len(input.shape) >= 2:
-        raise ValueError("Invalid input shape, we expect BxCx*. Got: {}"
-                         .format(input.shape))
+        raise ValueError(f"Invalid input shape, we expect BxCx*. Got: {input.shape}")
 
     if input.size(0) != target.size(0):
-        raise ValueError('Expected input batch_size ({}) to match target batch_size ({}).'
-                         .format(input.size(0), target.size(0)))
+        raise ValueError(f'Expected input batch_size ({input.size(0)}) to match target batch_size ({target.size(0)}).')
 
     n = input.size(0)
     out_size = (n,) + input.size()[2:]
     if target.size()[1:] != input.size()[2:]:
-        raise ValueError('Expected target size {}, got {}'.format(
-            out_size, target.size()))
+        raise ValueError(f'Expected target size {out_size}, got {target.size()}')
 
     if not input.device == target.device:
         raise ValueError(
-            "input and target must be in the same device. Got: {}".format(
-                input.device, target.device))
+            f"input and target must be in the same device. Got: {input.device} and {target.device}")
 
     # compute softmax over the classes axis
     input_soft = F.softmax(input, dim=1)
@@ -87,6 +80,5 @@ def focal_loss(
     elif reduction == 'sum':
         loss = torch.sum(loss_tmp)
     else:
-        raise NotImplementedError("Invalid reduction mode: {}"
-                                  .format(reduction))
+        raise NotImplementedError(f"Invalid reduction mode: {reduction}")
     return loss

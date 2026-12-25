@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) Facebook, Inc. and its affiliates. All Rights Reserved.
 
 import copy
@@ -6,14 +5,14 @@ import inspect
 import logging
 import os
 from collections import defaultdict
-from typing import Any
-from typing import Optional, List, Dict, NamedTuple, Tuple, Iterable
+from collections.abc import Iterable
+from typing import Any, NamedTuple
 
 import numpy as np
 import torch
-import torch.nn as nn
 from termcolor import colored
-from torch.nn.parallel import DistributedDataParallel, DataParallel
+from torch import nn
+from torch.nn.parallel import DataParallel, DistributedDataParallel
 
 from fast_reid.fastreid.utils.file_io import PathManager
 
@@ -23,19 +22,19 @@ class _IncompatibleKeys(
         # pyre-fixme[10]: Name `IncompatibleKeys` is used but not defined.
         "IncompatibleKeys",
         [
-            ("missing_keys", List[str]),
-            ("unexpected_keys", List[str]),
+            ("missing_keys", list[str]),
+            ("unexpected_keys", list[str]),
             # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
             # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
             # pyre-fixme[24]: Generic type `tuple` expects at least 1 type parameter.
-            ("incorrect_shapes", List[Tuple]),
+            ("incorrect_shapes", list[tuple]),
         ],
     )
 ):
     pass
 
 
-class Checkpointer(object):
+class Checkpointer:
     """
     A checkpointer that can save/load model as well as extra checkpointable
     objects.
@@ -70,7 +69,7 @@ class Checkpointer(object):
 
         self.path_manager = PathManager
 
-    def save(self, name: str, **kwargs: Dict[str, str]):
+    def save(self, name: str, **kwargs: dict[str, str]):
         """
         Dump model and checkpointables to a file.
 
@@ -87,15 +86,15 @@ class Checkpointer(object):
             data[key] = obj.state_dict()
         data.update(kwargs)
 
-        basename = "{}.pth".format(name)
+        basename = f"{name}.pth"
         save_file = os.path.join(self.save_dir, basename)
         assert os.path.basename(save_file) == basename, basename
-        self.logger.info("Saving checkpoint to {}".format(save_file))
+        self.logger.info(f"Saving checkpoint to {save_file}")
         with PathManager.open(save_file, "wb") as f:
             torch.save(data, f)
         self.tag_last_checkpoint(basename)
 
-    def load(self, path: str, checkpointables: Optional[List[str]] = None) -> object:
+    def load(self, path: str, checkpointables: list[str] | None = None) -> object:
         """
         Load from the given checkpoint. When path points to network file, this
         function has to be called on all ranks.
@@ -115,10 +114,10 @@ class Checkpointer(object):
             # no checkpoint provided
             self.logger.info("No checkpoint found. Training model from scratch")
             return {}
-        self.logger.info("Loading checkpoint from {}".format(path))
+        self.logger.info(f"Loading checkpoint from {path}")
         if not os.path.isfile(path):
             path = self.path_manager.get_local_path(path)
-            assert os.path.isfile(path), "Checkpoint {} not found!".format(path)
+            assert os.path.isfile(path), f"Checkpoint {path} not found!"
 
         checkpoint = self._load_file(path)
         incompatible = self._load_model(checkpoint)
@@ -129,7 +128,7 @@ class Checkpointer(object):
 
         for key in self.checkpointables if checkpointables is None else checkpointables:
             if key in checkpoint:  # pyre-ignore
-                self.logger.info("Loading {} from {}".format(key, path))
+                self.logger.info(f"Loading {key} from {path}")
                 obj = self.checkpointables[key]
                 obj.load_state_dict(checkpoint.pop(key))  # pyre-ignore
 
@@ -153,7 +152,7 @@ class Checkpointer(object):
         try:
             with PathManager.open(save_file, "r") as f:
                 last_saved = f.read().strip()
-        except IOError:
+        except OSError:
             # if file doesn't exist, maybe because it has just been
             # deleted by a separate process
             return ""
@@ -258,11 +257,9 @@ class Checkpointer(object):
         """
         for k, shape_checkpoint, shape_model in incompatible.incorrect_shapes:
             self.logger.warning(
-                "Skip loading parameter '{}' to the model due to incompatible "
-                "shapes: {} in the checkpoint but {} in the "
-                "model! You might want to double check if this is expected.".format(
-                    k, shape_checkpoint, shape_model
-                )
+                f"Skip loading parameter '{k}' to the model due to incompatible "
+                f"shapes: {shape_checkpoint} in the checkpoint but {shape_model} in the "
+                "model! You might want to double check if this is expected."
             )
         if incompatible.missing_keys:
             missing_keys = _filter_reused_missing_keys(
@@ -290,10 +287,8 @@ class Checkpointer(object):
             if not isinstance(v, np.ndarray) and not isinstance(
                     v, torch.Tensor
             ):
-                raise ValueError(
-                    "Unsupported type found in checkpoint! {}: {}".format(
-                        k, type(v)
-                    )
+                raise TypeError(
+                    f"Unsupported type found in checkpoint! {k}: {type(v)}"
                 )
             if not isinstance(v, torch.Tensor):
                 state_dict[k] = torch.from_numpy(v)
@@ -306,7 +301,7 @@ class PeriodicCheckpointer:
     multiple of period or if `max_iter` is reached.
     """
 
-    def __init__(self, checkpointer: Any, period: int, max_epoch: int = None):
+    def __init__(self, checkpointer: Any, period: int, max_epoch: int | None = None):
         """
         Args:
             checkpointer (Any): the checkpointer object used to save
@@ -340,7 +335,7 @@ class PeriodicCheckpointer:
                 self.best_metric = additional_state["metric"]
             # Put it behind best model save to make last checkpoint valid
             self.checkpointer.save(
-                "model_{:04d}".format(epoch), **additional_state
+                f"model_{epoch:04d}", **additional_state
             )
         if epoch >= self.max_epoch - 1:
             if additional_state["metric"] > self.best_metric:
@@ -362,7 +357,7 @@ class PeriodicCheckpointer:
         self.checkpointer.save(name, **kwargs)
 
 
-def _filter_reused_missing_keys(model: nn.Module, keys: List[str]) -> List[str]:
+def _filter_reused_missing_keys(model: nn.Module, keys: list[str]) -> list[str]:
     """
     Filter "missing keys" to not include keys that have been loaded with another name.
     """
@@ -382,7 +377,7 @@ def _filter_reused_missing_keys(model: nn.Module, keys: List[str]) -> List[str]:
     return list(keyset)
 
 
-def get_missing_parameters_message(keys: List[str]) -> str:
+def get_missing_parameters_message(keys: list[str]) -> str:
     """
     Get a logging-friendly message to report parameter names (keys) that are in
     the model but not found in a checkpoint.
@@ -400,7 +395,7 @@ def get_missing_parameters_message(keys: List[str]) -> str:
     return msg
 
 
-def get_unexpected_parameters_message(keys: List[str]) -> str:
+def get_unexpected_parameters_message(keys: list[str]) -> str:
     """
     Get a logging-friendly message to report parameter names (keys) that are in
     the checkpoint but not found in the model.
@@ -418,7 +413,7 @@ def get_unexpected_parameters_message(keys: List[str]) -> str:
     return msg
 
 
-def _strip_prefix_if_present(state_dict: Dict[str, Any], prefix: str) -> None:
+def _strip_prefix_if_present(state_dict: dict[str, Any], prefix: str) -> None:
     """
     Strip the prefix in metadata, if any.
 
@@ -452,7 +447,7 @@ def _strip_prefix_if_present(state_dict: Dict[str, Any], prefix: str) -> None:
             metadata[newkey] = metadata.pop(key)
 
 
-def _group_checkpoint_keys(keys: List[str]) -> Dict[str, List[str]]:
+def _group_checkpoint_keys(keys: list[str]) -> dict[str, list[str]]:
     """
     Group keys based on common prefixes. A prefix is the string up to the final
     "." in each key.
@@ -474,7 +469,7 @@ def _group_checkpoint_keys(keys: List[str]) -> Dict[str, List[str]]:
     return groups
 
 
-def _group_to_str(group: List[str]) -> str:
+def _group_to_str(group: list[str]) -> str:
     """
     Format a group of parameter name suffixes into a loggable string.
 
@@ -494,7 +489,7 @@ def _group_to_str(group: List[str]) -> str:
 
 def _named_modules_with_dup(
         model: nn.Module, prefix: str = ""
-) -> Iterable[Tuple[str, nn.Module]]:
+) -> Iterable[tuple[str, nn.Module]]:
     """
     The same as `model.named_modules()`, except that it includes
     duplicated modules that have more than one name.

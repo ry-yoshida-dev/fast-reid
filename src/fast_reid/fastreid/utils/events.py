@@ -6,16 +6,18 @@ import os
 import time
 from collections import defaultdict
 from contextlib import contextmanager
+
 import torch
+
 from .file_io import PathManager
 from .history_buffer import HistoryBuffer
 
 __all__ = [
-    "get_event_storage",
-    "JSONWriter",
-    "TensorboardXWriter",
     "CommonMetricPrinter",
     "EventStorage",
+    "JSONWriter",
+    "TensorboardXWriter",
+    "get_event_storage",
 ]
 
 _CURRENT_STORAGE_STACK = []
@@ -242,15 +244,15 @@ class CommonMetricPrinter(EventWriter):
                 iter=iteration,
                 losses="  ".join(
                     [
-                        "{}: {:.4g}".format(k, v.median(200))
+                        f"{k}: {v.median(200):.4g}"
                         for k, v in storage.histories().items()
                         if "loss" in k
                     ]
                 ),
-                time="time: {:.4f}  ".format(iter_time) if iter_time is not None else "",
-                data_time="data_time: {:.4f}  ".format(data_time) if data_time is not None else "",
+                time=f"time: {iter_time:.4f}  " if iter_time is not None else "",
+                data_time=f"data_time: {data_time:.4f}  " if data_time is not None else "",
                 lr=lr,
-                memory="max_mem: {:.0f}M".format(max_mem_mb) if max_mem_mb is not None else "",
+                memory=f"max_mem: {max_mem_mb:.0f}M" if max_mem_mb is not None else "",
             )
         )
 
@@ -309,7 +311,7 @@ class EventStorage:
         if existing_hint is not None:
             assert (
                 existing_hint == smoothing_hint
-            ), "Scalar {} was put with a different smoothing_hint!".format(name)
+            ), f"Scalar {name} was put with a different smoothing_hint!"
         else:
             self._smoothing_hints[name] = smoothing_hint
 
@@ -338,17 +340,17 @@ class EventStorage:
         hist_edges = torch.linspace(start=ht_min, end=ht_max, steps=bins + 1, dtype=torch.float32)
 
         # Parameter for the add_histogram_raw function of SummaryWriter
-        hist_params = dict(
-            tag=hist_name,
-            min=ht_min,
-            max=ht_max,
-            num=len(hist_tensor),
-            sum=float(hist_tensor.sum()),
-            sum_squares=float(torch.sum(hist_tensor ** 2)),
-            bucket_limits=hist_edges[1:].tolist(),
-            bucket_counts=hist_counts.tolist(),
-            global_step=self._iter,
-        )
+        hist_params = {
+            "tag": hist_name,
+            "min": ht_min,
+            "max": ht_max,
+            "num": len(hist_tensor),
+            "sum": float(hist_tensor.sum()),
+            "sum_squares": float(torch.sum(hist_tensor ** 2)),
+            "bucket_limits": hist_edges[1:].tolist(),
+            "bucket_counts": hist_counts.tolist(),
+            "global_step": self._iter,
+        }
         self._histograms.append(hist_params)
 
     def history(self, name):
@@ -358,7 +360,7 @@ class EventStorage:
         """
         ret = self._history.get(name, None)
         if ret is None:
-            raise KeyError("No history metric available for {}!".format(name))
+            raise KeyError(f"No history metric available for {name}!")
         return ret
 
     def histories(self):

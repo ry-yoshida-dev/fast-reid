@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  liaoxingyu
 @contact: sherlockliao01@gmail.com
@@ -35,7 +34,7 @@ class SyncBatchNorm(nn.SyncBatchNorm):
 
 class IBN(nn.Module):
     def __init__(self, planes, bn_norm, **kwargs):
-        super(IBN, self).__init__()
+        super().__init__()
         half1 = int(planes / 2)
         self.half = half1
         half2 = planes - half1
@@ -148,7 +147,7 @@ class FrozenBatchNorm(nn.Module):
         )
 
     def __repr__(self):
-        return "FrozenBatchNorm2d(num_features={}, eps={})".format(self.num_features, self.eps)
+        return f"FrozenBatchNorm2d(num_features={self.num_features}, eps={self.eps})"
 
     @classmethod
     def convert_frozen_batchnorm(cls, module):

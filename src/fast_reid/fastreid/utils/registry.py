@@ -1,10 +1,8 @@
-#!/usr/bin/env python3
 # Copyright (c) Facebook, Inc. and its affiliates. All Rights Reserved
 
-from typing import Dict, Optional
 
 
-class Registry(object):
+class Registry:
     """
     The registry that provides name -> object mapping, to support third-party
     users' custom modules.
@@ -27,17 +25,15 @@ class Registry(object):
             name (str): the name of this registry
         """
         self._name: str = name
-        self._obj_map: Dict[str, object] = {}
+        self._obj_map: dict[str, object] = {}
 
     def _do_register(self, name: str, obj: object) -> None:
         assert (
                 name not in self._obj_map
-        ), "An object named '{}' was already registered in '{}' registry!".format(
-            name, self._name
-        )
+        ), f"An object named '{name}' was already registered in '{self._name}' registry!"
         self._obj_map[name] = obj
 
-    def register(self, obj: object = None) -> Optional[object]:
+    def register(self, obj: object = None) -> object | None:
         """
         Register the given object under the the name `obj.__name__`.
         Can be used as either a decorator or not. See docstring of this class for usage.
@@ -59,8 +55,6 @@ class Registry(object):
         ret = self._obj_map.get(name)
         if ret is None:
             raise KeyError(
-                "No object named '{}' found in '{}' registry!".format(
-                    name, self._name
-                )
+                f"No object named '{name}' found in '{self._name}' registry!"
             )
         return ret

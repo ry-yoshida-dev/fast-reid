@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  xingyu liao
 @contact: sherlockliao01@gmail.com
@@ -21,9 +20,9 @@ from .faiss_utils import (
 
 __all__ = [
     "build_dist",
-    "compute_jaccard_distance",
-    "compute_euclidean_distance",
     "compute_cosine_distance",
+    "compute_euclidean_distance",
+    "compute_jaccard_distance",
 ]
 
 
@@ -40,7 +39,7 @@ def build_dist(feat_1: torch.Tensor, feat_2: torch.Tensor, metric: str = "euclid
         numpy.ndarray: distance matrix.
     """
     assert metric in ["cosine", "euclidean", "jaccard"], "Expected metrics are cosine, euclidean and jaccard, " \
-                                                         "but got {}".format(metric)
+                                                         f"but got {metric}"
 
     if metric == "euclidean":
         return compute_euclidean_distance(feat_1, feat_2)

@@ -1,4 +1,3 @@
-# encoding: utf-8
 # based on:
 # https://github.com/zhanghang1989/ResNeSt/blob/master/resnest/torch/models/resnest.py
 """ResNeSt models"""
@@ -9,8 +8,12 @@ import math
 import torch
 from torch import nn
 
-from fast_reid.fastreid.layers import SplAtConv2d, get_norm, DropBlock2D
-from fast_reid.fastreid.utils.checkpoint import get_unexpected_parameters_message, get_missing_parameters_message
+from fast_reid.fastreid.layers import DropBlock2D, SplAtConv2d, get_norm
+from fast_reid.fastreid.utils.checkpoint import (
+    get_missing_parameters_message,
+    get_unexpected_parameters_message,
+)
+
 from .build import BACKBONE_REGISTRY
 
 logger = logging.getLogger(__name__)
@@ -26,12 +29,12 @@ _model_sha256 = {name: checksum for checksum, name in [
 
 def short_hash(name):
     if name not in _model_sha256:
-        raise ValueError('Pretrained model for {name} is not available.'.format(name=name))
+        raise ValueError(f'Pretrained model for {name} is not available.')
     return _model_sha256[name][:8]
 
 
 model_urls = {name: _url_format.format(name, short_hash(name)) for
-              name in _model_sha256.keys()
+              name in _model_sha256
               }
 
 
@@ -46,7 +49,7 @@ class Bottleneck(nn.Module):
                  avd=False, avd_first=False, dilation=1, is_first=False,
                  rectified_conv=False, rectify_avg=False,
                  norm_layer=None, dropblock_prob=0.0, last_gamma=False):
-        super(Bottleneck, self).__init__()
+        super().__init__()
         group_width = int(planes * (bottleneck_width / 64.)) * cardinality
         self.conv1 = nn.Conv2d(inplanes, group_width, kernel_size=1, bias=False)
         self.bn1 = get_norm(norm_layer, group_width)
@@ -274,7 +277,7 @@ class ResNeSt(nn.Module):
                                 norm_layer=norm_layer, dropblock_prob=dropblock_prob,
                                 last_gamma=self.last_gamma))
         else:
-            raise RuntimeError("=> unknown dilation size: {}".format(dilation))
+            raise RuntimeError(f"=> unknown dilation size: {dilation}")
 
         self.inplanes = planes * block.expansion
         for i in range(1, blocks):
@@ -343,12 +346,12 @@ def build_resnest_backbone(cfg):
             try:
                 state_dict = torch.load(pretrain_path, map_location=torch.device('cpu'))
                 logger.info(f"Loading pretrained model from {pretrain_path}")
-            except FileNotFoundError as e:
+            except FileNotFoundError:
                 logger.info(f'{pretrain_path} is not found! Please check this path.')
-                raise e
-            except KeyError as e:
+                raise
+            except KeyError:
                 logger.info("State dict keys error! Please check the state dict.")
-                raise e
+                raise
         else:
             state_dict = torch.hub.load_state_dict_from_url(
                 model_urls['resnest' + depth[:-1]], progress=True, check_hash=True, map_location=torch.device('cpu'))

@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  l1aoxingyu
 @contact: sherlockliao01@gmail.com
@@ -9,15 +8,15 @@ import torch.nn.functional as F
 from torch import nn
 
 __all__ = [
-    'Identity',
-    'Flatten',
-    'GlobalAvgPool',
-    'GlobalMaxPool',
-    'GeneralizedMeanPooling',
-    'GeneralizedMeanPoolingP',
-    'FastGlobalAvgPool',
     'AdaptiveAvgMaxPool',
     'ClipGlobalAvgPool',
+    'FastGlobalAvgPool',
+    'Flatten',
+    'GeneralizedMeanPooling',
+    'GeneralizedMeanPoolingP',
+    'GlobalAvgPool',
+    'GlobalMaxPool',
+    'Identity',
 ]
 
 
@@ -62,7 +61,7 @@ class GeneralizedMeanPooling(nn.Module):
     """
 
     def __init__(self, norm=3, output_size=(1, 1), eps=1e-6, *args, **kwargs):
-        super(GeneralizedMeanPooling, self).__init__()
+        super().__init__()
         assert norm > 0
         self.p = float(norm)
         self.output_size = output_size
@@ -83,7 +82,7 @@ class GeneralizedMeanPoolingP(GeneralizedMeanPooling):
     """
 
     def __init__(self, norm=3, output_size=(1, 1), eps=1e-6, *args, **kwargs):
-        super(GeneralizedMeanPoolingP, self).__init__(norm, output_size, eps)
+        super().__init__(norm, output_size, eps)
         self.p = nn.Parameter(torch.ones(1) * norm)
 
 

@@ -1,8 +1,6 @@
 # Copyright (c) Facebook, Inc. and its affiliates. All Rights Reserved.
-# -*- coding: utf-8 -*-
 
 from time import perf_counter
-from typing import Optional
 
 
 class Timer:
@@ -18,7 +16,7 @@ class Timer:
         Reset the timer.
         """
         self._start = perf_counter()
-        self._paused: Optional[float] = None
+        self._paused: float | None = None
         self._total_paused = 0
         self._count_start = 1
 

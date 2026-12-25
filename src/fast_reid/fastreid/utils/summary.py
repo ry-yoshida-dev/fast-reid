@@ -1,15 +1,13 @@
-# encoding: utf-8
 """
 @author:  liaoxingyu
 @contact: sherlockliao01@gmail.com
 """
 
-import torch
-import torch.nn as nn
-from torch.autograd import Variable
-
 from collections import OrderedDict
+
 import numpy as np
+import torch
+from torch import nn
 
 
 def summary(model, input_size, batch_size=-1, device="cuda"):
@@ -19,7 +17,7 @@ def summary(model, input_size, batch_size=-1, device="cuda"):
             class_name = str(module.__class__).split(".")[-1].split("'")[0]
             module_idx = len(summary)
 
-            m_key = "%s-%i" % (class_name, module_idx + 1)
+            m_key = f"{class_name}-{module_idx + 1}"
             summary[m_key] = OrderedDict()
             summary[m_key]["input_shape"] = list(input[0].size())
             summary[m_key]["input_shape"][0] = batch_size
@@ -42,7 +40,7 @@ def summary(model, input_size, batch_size=-1, device="cuda"):
         if (
                 not isinstance(module, nn.Sequential)
                 and not isinstance(module, nn.ModuleList)
-                and not (module == model)
+                and module != model
         ):
             hooks.append(module.register_forward_hook(hook))
 
@@ -92,13 +90,12 @@ def summary(model, input_size, batch_size=-1, device="cuda"):
         line_new = "{:>20}  {:>25} {:>15}".format(
             layer,
             str(summary[layer]["output_shape"]),
-            "{0:,}".format(summary[layer]["nb_params"]),
+            f"{summary[layer]['nb_params']:,}",
         )
         total_params += summary[layer]["nb_params"]
         total_output += np.prod(summary[layer]["output_shape"])
-        if "trainable" in summary[layer]:
-            if summary[layer]["trainable"] == True:
-                trainable_params += summary[layer]["nb_params"]
+        if summary[layer].get("trainable"):
+            trainable_params += summary[layer]["nb_params"]
         print(line_new)
 
     # assume 4 bytes/number (float on cuda).
@@ -108,13 +105,13 @@ def summary(model, input_size, batch_size=-1, device="cuda"):
     total_size = total_params_size + total_output_size + total_input_size
 
     print("================================================================")
-    print("Total params: {0:,}".format(total_params))
-    print("Trainable params: {0:,}".format(trainable_params))
-    print("Non-trainable params: {0:,}".format(total_params - trainable_params))
+    print(f"Total params: {total_params:,}")
+    print(f"Trainable params: {trainable_params:,}")
+    print(f"Non-trainable params: {total_params - trainable_params:,}")
     print("----------------------------------------------------------------")
-    print("Input size (MB): %0.2f" % total_input_size)
-    print("Forward/backward pass size (MB): %0.2f" % total_output_size)
-    print("Params size (MB): %0.2f" % total_params_size)
-    print("Estimated Total Size (MB): %0.2f" % total_size)
+    print(f"Input size (MB): {total_input_size:0.2f}")
+    print(f"Forward/backward pass size (MB): {total_output_size:0.2f}")
+    print(f"Params size (MB): {total_params_size:0.2f}")
+    print(f"Estimated Total Size (MB): {total_size:0.2f}")
     print("----------------------------------------------------------------")
     # return summary

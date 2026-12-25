@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  liaoxingyu
 @contact: sherlockliao01@gmail.com
@@ -66,8 +65,8 @@ def update_bn_stats(model, data_loader, num_iters: int = 200):
             running_var[i] += (bn.running_var - running_var[i]) / (ind + 1)
             # We compute the "average of variance" across iterations.
     assert ind == num_iters - 1, (
-        "update_bn_stats is meant to run for {} iterations, "
-        "but the dataloader stops at {} iterations.".format(num_iters, ind)
+        f"update_bn_stats is meant to run for {num_iters} iterations, "
+        f"but the dataloader stops at {ind} iterations."
     )
 
     for i, bn in enumerate(bn_layers):

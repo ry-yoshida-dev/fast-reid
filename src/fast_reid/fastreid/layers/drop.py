@@ -10,8 +10,8 @@ DropBlock impl inspired by two Tensorflow impl that I liked:
 Hacked together by / Copyright 2020 Ross Wightman
 """
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 
 def drop_block_2d(
@@ -21,7 +21,7 @@ def drop_block_2d(
     DropBlock with an experimental gaussian noise option. This layer has been tested on a few training
     runs with success, but needs further validation and possibly optimization for lower runtime impact.
     """
-    B, C, H, W = x.shape
+    _, C, H, W = x.shape
     total_size = W * H
     clipped_block_size = min(block_size, min(W, H))
     # seed_drop_rate, the gamma parameter
@@ -68,7 +68,7 @@ def drop_block_fast_2d(
     DropBlock with an experimental gaussian noise option. Simplied from above without concern for valid
     block mask at edges.
     """
-    B, C, H, W = x.shape
+    _, C, H, W = x.shape
     total_size = W * H
     clipped_block_size = min(block_size, min(W, H))
     gamma = gamma_scale * drop_prob * total_size / clipped_block_size ** 2 / (
@@ -111,7 +111,7 @@ class DropBlock2d(nn.Module):
                  inplace=False,
                  batchwise=False,
                  fast=True):
-        super(DropBlock2d, self).__init__()
+        super().__init__()
         self.drop_prob = drop_prob
         self.gamma_scale = gamma_scale
         self.block_size = block_size
@@ -154,7 +154,7 @@ class DropPath(nn.Module):
     """
 
     def __init__(self, drop_prob=None):
-        super(DropPath, self).__init__()
+        super().__init__()
         self.drop_prob = drop_prob
 
     def forward(self, x):

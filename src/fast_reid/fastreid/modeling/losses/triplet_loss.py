@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  liaoxingyu
 @contact: sherlockliao01@gmail.com
@@ -7,7 +6,7 @@
 import torch
 import torch.nn.functional as F
 
-from .utils import euclidean_dist, cosine_dist
+from .utils import cosine_dist, euclidean_dist
 
 
 def softmax_weights(dist, mask):
@@ -59,8 +58,6 @@ def weighted_example_mining(dist_mat, is_pos, is_neg):
     """
     assert len(dist_mat.size()) == 2
 
-    is_pos = is_pos
-    is_neg = is_neg
     dist_ap = dist_mat * is_pos
     dist_an = dist_mat * is_neg
 

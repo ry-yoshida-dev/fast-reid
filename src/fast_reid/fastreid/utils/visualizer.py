@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  liaoxingyu
 @contact: sherlockliao01@gmail.com
@@ -51,22 +50,21 @@ class Visualizer:
     def save_rank_result(self, query_indices, output, max_rank=5, vis_label=False, label_sort='ascending',
                          actmap=False):
         if vis_label:
-            fig, axes = plt.subplots(2, max_rank + 1, figsize=(3 * max_rank, 12))
+            fig, _ = plt.subplots(2, max_rank + 1, figsize=(3 * max_rank, 12))
         else:
-            fig, axes = plt.subplots(1, max_rank + 1, figsize=(3 * max_rank, 6))
+            fig, _ = plt.subplots(1, max_rank + 1, figsize=(3 * max_rank, 6))
         for cnt, q_idx in enumerate(tqdm.tqdm(query_indices)):
             all_imgs = []
             cmc, sort_idx = self.get_matched_result(q_idx)
             query_info = self.dataset[q_idx]
             query_img = query_info['images']
             cam_id = query_info['camids']
-            query_name = query_info['img_paths'].split('/')[-1]
             all_imgs.append(query_img)
             query_img = np.rollaxis(np.asarray(query_img.numpy(), dtype=np.uint8), 0, 3)
             plt.clf()
             ax = fig.add_subplot(1, max_rank + 1, 1)
             ax.imshow(query_img)
-            ax.set_title('{:.4f}/cam{}'.format(self.all_ap[q_idx], cam_id))
+            ax.set_title(f'{self.all_ap[q_idx]:.4f}/cam{cam_id}')
             ax.axis("off")
             for i in range(max_rank):
                 if vis_label:
@@ -132,7 +130,7 @@ class Visualizer:
                     ax.axis("off")
 
             plt.tight_layout()
-            filepath = os.path.join(output, "{}.jpg".format(cnt))
+            filepath = os.path.join(output, f"{cnt}.jpg")
             fig.savefig(filepath)
 
     def vis_rank_list(self, output, vis_label, num_vis=100, rank_sort="ascending", label_sort="ascending", max_rank=5,
@@ -148,7 +146,7 @@ class Visualizer:
             max_rank (int): maximum number of rank result to visualize
             actmap (bool):
         """
-        assert rank_sort in ['ascending', 'descending'], "{} not match [ascending, descending]".format(rank_sort)
+        assert rank_sort in ['ascending', 'descending'], f"{rank_sort} not match [ascending, descending]"
 
         query_indices = np.argsort(self.all_ap)
         if rank_sort == 'descending': query_indices = query_indices[::-1]
@@ -171,7 +169,7 @@ class Visualizer:
         scores = np.hstack((pos, neg))
         labels = np.hstack((np.zeros(len(pos)), np.ones(len(neg))))
 
-        fpr, tpr, thresholds = metrics.roc_curve(labels, scores)
+        fpr, tpr, _ = metrics.roc_curve(labels, scores)
 
         self.plot_roc_curve(fpr, tpr)
         filepath = os.path.join(output, "roc.jpg")
@@ -187,7 +185,7 @@ class Visualizer:
             fig = plt.figure()
             plt.semilogx(np.arange(0, 1, 0.01), np.arange(0, 1, 0.01), 'r', linestyle='--', label='Random guess')
         plt.semilogx(fpr, tpr, color=(random.uniform(0, 1), random.uniform(0, 1), random.uniform(0, 1)),
-                     label='ROC curve with {}'.format(name))
+                     label=f'ROC curve with {name}')
         plt.title('Receiver Operating Characteristic')
         plt.xlabel('False Positive Rate')
         plt.ylabel('True Positive Rate')
@@ -199,18 +197,18 @@ class Visualizer:
         if fig is None:
             fig = plt.figure()
         pos_color = (random.uniform(0, 1), random.uniform(0, 1), random.uniform(0, 1))
-        n, bins, _ = plt.hist(pos, bins=80, alpha=0.7, density=True,
+        _, bins, _ = plt.hist(pos, bins=80, alpha=0.7, density=True,
                               color=pos_color,
-                              label='positive with {}'.format(name))
+                              label=f'positive with {name}')
         mu = np.mean(pos)
         sigma = np.std(pos)
         y = norm.pdf(bins, mu, sigma)  # fitting curve
         plt.plot(bins, y, color=pos_color)  # plot y curve
 
         neg_color = (random.uniform(0, 1), random.uniform(0, 1), random.uniform(0, 1))
-        n, bins, _ = plt.hist(neg, bins=80, alpha=0.5, density=True,
+        _, bins, _ = plt.hist(neg, bins=80, alpha=0.5, density=True,
                               color=neg_color,
-                              label='negative with {}'.format(name))
+                              label=f'negative with {name}')
         mu = np.mean(neg)
         sigma = np.std(neg)
         y = norm.pdf(bins, mu, sigma)  # fitting curve

@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  liaoxingyu
 @contact: sherlockliao01@gmail.com
@@ -13,7 +12,12 @@ from fast_reid.fastreid.layers import get_norm
 from fast_reid.fastreid.modeling.backbones import build_backbone
 from fast_reid.fastreid.modeling.backbones.resnet import Bottleneck
 from fast_reid.fastreid.modeling.heads import build_heads
-from fast_reid.fastreid.modeling.losses import *
+from fast_reid.fastreid.modeling.losses import (
+    cross_entropy_loss,
+    log_accuracy,
+    triplet_loss,
+)
+
 from .build import META_ARCH_REGISTRY
 
 
@@ -251,7 +255,7 @@ class MGN(nn.Module):
         elif isinstance(batched_inputs, torch.Tensor):
             images = batched_inputs.to(self.device)
         else:
-            raise TypeError("batched_inputs must be dict or torch.Tensor, but get {}".format(type(batched_inputs)))
+            raise TypeError(f"batched_inputs must be dict or torch.Tensor, but get {type(batched_inputs)}")
 
         return (images - self.pixel_mean) / self.pixel_std
 

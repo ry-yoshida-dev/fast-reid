@@ -16,6 +16,7 @@ pip install .
 | --------- | ----------- |
 | [src/fast_reid/fastreid/](src/fast_reid/fastreid/) | Config, modeling (Baseline/MGN), layers, checkpoint utilities. |
 | [src/fast_reid/configs/MOT17/](src/fast_reid/configs/MOT17/) | MOT17 model YAML stems (`sbs_S50`, `bagtricks_R50`, …). |
+| [tests/](tests/README.md) | Unit tests that run on the CPU without downloads. |
 
 ## Examples
 

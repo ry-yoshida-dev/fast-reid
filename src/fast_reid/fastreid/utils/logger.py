@@ -17,11 +17,11 @@ class _ColorfulFormatter(logging.Formatter):
         self._abbrev_name = kwargs.pop("abbrev_name", "")
         if len(self._abbrev_name):
             self._abbrev_name = self._abbrev_name + "."
-        super(_ColorfulFormatter, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     def formatMessage(self, record):
         record.name = record.name.replace(self._root_name, self._abbrev_name)
-        log = super(_ColorfulFormatter, self).formatMessage(record)
+        log = super().formatMessage(record)
         if record.levelno == logging.WARNING:
             prefix = colored("WARNING", "red", attrs=["blink"])
         elif record.levelno == logging.ERROR or record.levelno == logging.CRITICAL:
@@ -31,7 +31,7 @@ class _ColorfulFormatter(logging.Formatter):
         return prefix + " " + log
 
 
-@functools.lru_cache()  # so that calling setup_logger multiple times won't add many handlers
+@functools.lru_cache  # so that calling setup_logger multiple times won't add many handlers
 def setup_logger(
         output=None, distributed_rank=0, *, color=True, name="fastreid", abbrev_name=None
 ):
@@ -74,12 +74,12 @@ def setup_logger(
 
     # file logging: all workers
     if output is not None:
-        if output.endswith(".txt") or output.endswith(".log"):
+        if output.endswith((".txt", ".log")):
             filename = output
         else:
             filename = os.path.join(output, "log.txt")
         if distributed_rank > 0:
-            filename = filename + ".rank{}".format(distributed_rank)
+            filename = filename + f".rank{distributed_rank}"
         PathManager.mkdirs(os.path.dirname(filename))
 
         fh = logging.StreamHandler(_cached_log_stream(filename))
@@ -92,7 +92,7 @@ def setup_logger(
 
 # cache the opened file object, so that different calls to `setup_logger`
 # with the same file name can safely write to the same file.
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _cached_log_stream(filename):
     return PathManager.open(filename, "a")
 

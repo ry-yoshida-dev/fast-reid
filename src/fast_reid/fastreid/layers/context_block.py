@@ -24,11 +24,11 @@ class ContextBlock(nn.Module):
                  ratio,
                  pooling_type='att',
                  fusion_types=('channel_add',)):
-        super(ContextBlock, self).__init__()
+        super().__init__()
         assert pooling_type in ['avg', 'att']
         assert isinstance(fusion_types, (list, tuple))
         valid_fusion_types = ['channel_add', 'channel_mul']
-        assert all([f in valid_fusion_types for f in fusion_types])
+        assert all(f in valid_fusion_types for f in fusion_types)
         assert len(fusion_types) > 0, 'at least one fusion should be used'
         self.inplanes = inplanes
         self.ratio = ratio
@@ -44,7 +44,7 @@ class ContextBlock(nn.Module):
             self.channel_add_conv = nn.Sequential(
                 nn.Conv2d(self.inplanes, self.planes, kernel_size=1),
                 nn.LayerNorm([self.planes, 1, 1]),
-                nn.ReLU(inplace=True),  # yapf: disable
+                nn.ReLU(inplace=True),
                 nn.Conv2d(self.planes, self.inplanes, kernel_size=1))
         else:
             self.channel_add_conv = None
@@ -52,7 +52,7 @@ class ContextBlock(nn.Module):
             self.channel_mul_conv = nn.Sequential(
                 nn.Conv2d(self.inplanes, self.planes, kernel_size=1),
                 nn.LayerNorm([self.planes, 1, 1]),
-                nn.ReLU(inplace=True),  # yapf: disable
+                nn.ReLU(inplace=True),
                 nn.Conv2d(self.planes, self.inplanes, kernel_size=1))
         else:
             self.channel_mul_conv = None

@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  l1aoxingyu
 @contact: sherlockliao01@gmail.com
@@ -57,10 +56,8 @@ class CfgNode(_CfgNode):
                     raise
                 logger = logging.getLogger(__name__)
                 logger.warning(
-                    "Loading config {} with yaml.unsafe_load. Your machine may "
-                    "be at risk if the file contains malicious content.".format(
-                        filename
-                    )
+                    f"Loading config {filename} with yaml.unsafe_load. Your machine may "
+                    "be at risk if the file contains malicious content."
                 )
                 f.close()
                 with open(filename, "r") as f:
@@ -72,7 +69,7 @@ class CfgNode(_CfgNode):
                 if isinstance(v, dict) and k in b:
                     assert isinstance(
                         b[k], dict
-                    ), "Cannot inherit key '{}' from base!".format(k)
+                    ), f"Cannot inherit key '{k}' from base!"
                     merge_a_into_b(v, b[k])
                 else:
                     b[k] = v
@@ -119,7 +116,7 @@ class CfgNode(_CfgNode):
         """
         assert (
                 BASE_KEY not in cfg_other
-        ), "The reserved key '{}' can only be used in files!".format(BASE_KEY)
+        ), f"The reserved key '{BASE_KEY}' can only be used in files!"
         return super().merge_from_other_cfg(cfg_other)
 
     def merge_from_list(self, cfg_list: list[object]) -> None:
@@ -130,7 +127,7 @@ class CfgNode(_CfgNode):
         keys = set(cfg_list[0::2])
         assert (
                 BASE_KEY not in keys
-        ), "The reserved key '{}' can only be used in files!".format(BASE_KEY)
+        ), f"The reserved key '{BASE_KEY}' can only be used in files!"
         return super().merge_from_list(cfg_list)
 
     def __setattr__(self, name: str, val: Any):
@@ -140,10 +137,8 @@ class CfgNode(_CfgNode):
                 if old_val == val:
                     return
                 raise KeyError(
-                    "Computed attributed '{}' already exists "
-                    "with a different value! old={}, new={}.".format(
-                        name, old_val, val
-                    )
+                    f"Computed attributed '{name}' already exists "
+                    f"with a different value! old={old_val}, new={val}."
                 )
             self[name] = val
         else:
@@ -176,7 +171,6 @@ def set_global_cfg(cfg: CfgNode) -> None:
     without having to pass the config object or the values deep into the code.
     This is a hacky feature introduced for quick prototyping / research exploration.
     """
-    global global_cfg
     global_cfg.clear()
     global_cfg.update(cfg)
 
@@ -278,7 +272,7 @@ def _get_args_from_config(from_config_func, *args, **kwargs):
         dict: arguments to be used for cls.__init__
     """
     signature = inspect.signature(from_config_func)
-    if list(signature.parameters.keys())[0] != "cfg":
+    if next(iter(signature.parameters), None) != "cfg":
         if inspect.isfunction(from_config_func):
             name = from_config_func.__name__
         else:
@@ -312,8 +306,6 @@ def _called_with_cfg(*args, **kwargs):
 
     if len(args) and isinstance(args[0], _CfgNode):
         return True
-    if isinstance(kwargs.pop("cfg", None), _CfgNode):
-        return True
     # `from_config`'s first argument is forced to be "cfg".
-    # So the above check covers all cases.
-    return False
+    # So this check covers all remaining cases.
+    return isinstance(kwargs.get("cfg"), _CfgNode)

@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  liaoxingyu
 @contact: sherlockliao01@gmail.com
@@ -9,9 +8,9 @@ import torch.nn.functional as F
 from torch import nn
 
 from fast_reid.fastreid.config import configurable
-from fast_reid.fastreid.layers import *
-from fast_reid.fastreid.layers import pooling, any_softmax
+from fast_reid.fastreid.layers import any_softmax, get_norm, pooling
 from fast_reid.fastreid.layers.weight_init import weights_init_kaiming
+
 from .build import REID_HEADS_REGISTRY
 
 
@@ -61,8 +60,8 @@ class EmbeddingHead(nn.Module):
         super().__init__()
 
         # Pooling layer
-        assert hasattr(pooling, pool_type), "Expected pool types are {}, " \
-                                            "but got {}".format(pooling.__all__, pool_type)
+        assert hasattr(pooling, pool_type), f"Expected pool types are {pooling.__all__}, " \
+                                            f"but got {pool_type}"
         self.pool_layer = getattr(pooling, pool_type)()
 
         self.neck_feat = neck_feat
@@ -78,8 +77,8 @@ class EmbeddingHead(nn.Module):
         self.bottleneck = nn.Sequential(*neck)
 
         # Classification head
-        assert hasattr(any_softmax, cls_type), "Expected cls types are {}, " \
-                                               "but got {}".format(any_softmax.__all__, cls_type)
+        assert hasattr(any_softmax, cls_type), f"Expected cls types are {any_softmax.__all__}, " \
+                                               f"but got {cls_type}"
         self.weight = nn.Parameter(torch.Tensor(num_classes, feat_dim))
         self.cls_layer = getattr(any_softmax, cls_type)(num_classes, scale, margin)
 

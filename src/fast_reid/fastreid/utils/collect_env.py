@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  xingyu liao
 @contact: sherlockliao01@gmail.com
@@ -13,8 +12,8 @@ import subprocess
 import sys
 from collections import defaultdict
 
-import PIL
 import numpy as np
+import PIL
 import torch
 import torchvision
 from tabulate import tabulate
@@ -40,11 +39,13 @@ def get_env_module():
 
 
 def detect_compute_compatibility(CUDA_HOME, so_file):
+    if CUDA_HOME is None:
+        return so_file
     try:
         cuobjdump = os.path.join(CUDA_HOME, "bin", "cuobjdump")
         if os.path.isfile(cuobjdump):
             output = subprocess.check_output(
-                "'{}' --list-elf '{}'".format(cuobjdump, so_file), shell=True
+                f"'{cuobjdump}' --list-elf '{so_file}'", shell=True
             )
             output = output.decode("utf-8").strip().split("\n")
             sm = []
@@ -55,8 +56,8 @@ def detect_compute_compatibility(CUDA_HOME, so_file):
             return ", ".join(sm)
         else:
             return so_file + "; cannot find cuobjdump"
-    except Exception:
-        # unhandled failure
+    except (OSError, subprocess.CalledProcessError, UnicodeDecodeError, IndexError):
+        # cuobjdump failed, or printed something other than a list of ELF files
         return so_file
 
 
@@ -82,7 +83,7 @@ def collect_env_info():
     data.append(("numpy", np.__version__))
 
     try:
-        import fastreid  # noqa
+        import fastreid
 
         data.append(
             ("fastreid", fastreid.__version__ + " @" + os.path.dirname(fastreid.__file__))
@@ -148,11 +149,4 @@ def collect_env_info():
 
 
 if __name__ == "__main__":
-    try:
-        import detectron2  # noqa
-    except ImportError:
-        print(collect_env_info())
-    else:
-        from fast_reid.fastreid.utils.collect_env import collect_env_info
-
-        print(collect_env_info())
+    print(collect_env_info())

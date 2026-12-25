@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  xingyu liao
 @contact: sherlockliao01@gmail.com
@@ -6,7 +5,8 @@
 
 import torch.nn.functional as F
 
-from fast_reid.fastreid.modeling.heads import REID_HEADS_REGISTRY, EmbeddingHead
+from .build import REID_HEADS_REGISTRY
+from .embedding_head import EmbeddingHead
 
 
 @REID_HEADS_REGISTRY.register()

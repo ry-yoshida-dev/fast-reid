@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  xingyu liao
 @contact: sherlockliao01@gmail.com
@@ -7,14 +6,15 @@
 import math
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 __all__ = [
+    'GELU',
+    'MemoryEfficientSwish',
     'Mish',
     'Swish',
-    'MemoryEfficientSwish',
-    'GELU']
+]
 
 
 class Mish(nn.Module):

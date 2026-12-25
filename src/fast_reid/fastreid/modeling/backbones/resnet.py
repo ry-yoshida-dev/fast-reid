@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  liaoxingyu
 @contact: sherlockliao01@gmail.com
@@ -12,14 +11,17 @@ from torch import nn
 
 from fast_reid.fastreid.layers import (
     IBN,
-    SELayer,
     Non_local,
+    SELayer,
     get_norm,
 )
-from fast_reid.fastreid.utils.checkpoint import get_missing_parameters_message, get_unexpected_parameters_message
-from .build import BACKBONE_REGISTRY
 from fast_reid.fastreid.utils import comm
+from fast_reid.fastreid.utils.checkpoint import (
+    get_missing_parameters_message,
+    get_unexpected_parameters_message,
+)
 
+from .build import BACKBONE_REGISTRY
 
 logger = logging.getLogger(__name__)
 model_urls = {
@@ -40,7 +42,7 @@ class BasicBlock(nn.Module):
 
     def __init__(self, inplanes, planes, bn_norm, with_ibn=False, with_se=False,
                  stride=1, downsample=None, reduction=16):
-        super(BasicBlock, self).__init__()
+        super().__init__()
         self.conv1 = nn.Conv2d(inplanes, planes, kernel_size=3, stride=stride, padding=1, bias=False)
         if with_ibn:
             self.bn1 = IBN(planes, bn_norm)
@@ -81,7 +83,7 @@ class Bottleneck(nn.Module):
 
     def __init__(self, inplanes, planes, bn_norm, with_ibn=False, with_se=False,
                  stride=1, downsample=None, reduction=16):
-        super(Bottleneck, self).__init__()
+        super().__init__()
         self.conv1 = nn.Conv2d(inplanes, planes, kernel_size=1, bias=False)
         if with_ibn:
             self.bn1 = IBN(planes, bn_norm)
@@ -190,7 +192,6 @@ class ResNet(nn.Module):
         for i in range(len(self.layer1)):
             x = self.layer1[i](x)
             if i == self.NL_1_idx[NL1_counter]:
-                _, C, H, W = x.shape
                 x = self.NL_1[NL1_counter](x)
                 NL1_counter += 1
         # layer 2
@@ -200,7 +201,6 @@ class ResNet(nn.Module):
         for i in range(len(self.layer2)):
             x = self.layer2[i](x)
             if i == self.NL_2_idx[NL2_counter]:
-                _, C, H, W = x.shape
                 x = self.NL_2[NL2_counter](x)
                 NL2_counter += 1
 
@@ -211,7 +211,6 @@ class ResNet(nn.Module):
         for i in range(len(self.layer3)):
             x = self.layer3[i](x)
             if i == self.NL_3_idx[NL3_counter]:
-                _, C, H, W = x.shape
                 x = self.NL_3[NL3_counter](x)
                 NL3_counter += 1
 
@@ -222,7 +221,6 @@ class ResNet(nn.Module):
         for i in range(len(self.layer4)):
             x = self.layer4[i](x)
             if i == self.NL_4_idx[NL4_counter]:
-                _, C, H, W = x.shape
                 x = self.NL_4[NL4_counter](x)
                 NL4_counter += 1
 
@@ -243,8 +241,9 @@ def init_pretrained_weights(key):
 
     Layers that don't match with pretrained layers in name or size are kept unchanged.
     """
-    import os
     import errno
+    import os
+
     import gdown
 
     def _get_torch_home():
@@ -338,12 +337,12 @@ def build_resnet_backbone(cfg):
             try:
                 state_dict = torch.load(pretrain_path, map_location=torch.device('cpu'))
                 logger.info(f"Loading pretrained model from {pretrain_path}")
-            except FileNotFoundError as e:
+            except FileNotFoundError:
                 logger.info(f'{pretrain_path} is not found! Please check this path.')
-                raise e
-            except KeyError as e:
+                raise
+            except KeyError:
                 logger.info("State dict keys error! Please check the state dict.")
-                raise e
+                raise
         else:
             key = depth
             if with_ibn: key = 'ibn_' + key

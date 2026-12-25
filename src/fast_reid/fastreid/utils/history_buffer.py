@@ -1,8 +1,7 @@
-#!/usr/bin/env python3
 # Copyright (c) Facebook, Inc. and its affiliates. All Rights Reserved.
 
+
 import numpy as np
-from typing import List, Tuple
 
 
 class HistoryBuffer:
@@ -19,11 +18,11 @@ class HistoryBuffer:
                 values will be removed.
         """
         self._max_length: int = max_length
-        self._data: List[Tuple[float, float]] = []  # (value, iteration) pairs
+        self._data: list[tuple[float, float]] = []  # (value, iteration) pairs
         self._count: int = 0
         self._global_avg: float = 0
 
-    def update(self, value: float, iteration: float = None):
+    def update(self, value: float, iteration: float | None = None):
         """
         Add a new scalar value produced at certain iteration. If the length
         of the buffer exceeds self._max_length, the oldest element will be

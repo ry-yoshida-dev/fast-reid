@@ -1,4 +1,3 @@
-# encoding: utf-8
 """
 @author:  liaoxingyu
 @contact: sherlockliao01@gmail.com
@@ -6,15 +5,15 @@
 
 import torch
 from torch import nn
+from torch.nn import LeakyReLU, ReLU
 from torch.nn.modules.batchnorm import BatchNorm2d
-from torch.nn import ReLU, LeakyReLU
 from torch.nn.parameter import Parameter
 
 
 class TLU(nn.Module):
     def __init__(self, num_features):
         """max(y, tau) = max(y - tau, 0) + tau = ReLU(y - tau) + tau"""
-        super(TLU, self).__init__()
+        super().__init__()
         self.num_features = num_features
         self.tau = Parameter(torch.Tensor(num_features))
         self.reset_parameters()
@@ -38,7 +37,7 @@ class FRN(nn.Module):
             Variables of shape [1, C, 1, 1]. if PyTorch
         eps: A scalar constant or learnable variable.
         """
-        super(FRN, self).__init__()
+        super().__init__()
 
         self.num_features = num_features
         self.init_eps = eps
@@ -140,8 +139,8 @@ def remove_flags(module, flag_name):
 
 
 def bnrelu_to_frn2(model, input_size=(3, 128, 128), batch_size=2, flag_name='is_convert_frn'):
-    forard_hooks = list()
-    backward_hooks = list()
+    forard_hooks = []
+    backward_hooks = []
 
     is_before_bn = [False]
 
